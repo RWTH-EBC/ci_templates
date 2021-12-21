@@ -407,6 +407,8 @@ class PythonFileConverter:
 # function for collecting config input and run according to it, before executing the script.
 def main():
     argv = sys.argv
+    if ".toml" not in argv[-1]:
+        raise Exception("only toml files are accepted")
     if "--config=" not in "".join(argv[1:]) or ".toml" not in "".join(argv[1:]):
         raise Exception("configuration file '.toml' is expected")
     file_name = "".join(argv[1:]).replace("--config=", "")
