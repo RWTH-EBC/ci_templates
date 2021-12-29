@@ -1,10 +1,10 @@
-[[test]]
+[[ExampleFile]]
 # Add the path of where data is
 filename = "examples/e3_dymola_example.py"
 func_name = "main"
 docstrings = true
 
-[[test1]]
+[[ExampleFile]]
 filename = "examples/teaser_example.py"
 func_name = "example_generate_archetype"
 docstrings = true

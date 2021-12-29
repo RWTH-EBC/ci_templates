@@ -41,6 +41,8 @@ class PythonFileConverter:
             pass
         else:
             make_directory()
+
+    def run(self):
         if "/" in self.filename:
             if os.path.exists(os.path.join(os.path.dirname(__file__) + "/file_convertor_results/",
                                            self.filename.split('/')[-1].split('.')[0])):
@@ -51,7 +53,7 @@ class PythonFileConverter:
             if self.filename.split('/')[-1].split('.')[1] == 'py':
                 self.convert_to_python_plain_format()
 
-                self.py_2_md_and_nb()
+                return self.py_2_md_and_nb()
         else:
             if os.path.exists(os.path.join(os.path.dirname(__file__) + "/file_convertor_results/",
                                            self.filename.split('.')[0])):
@@ -62,7 +64,7 @@ class PythonFileConverter:
             if self.filename.split('.')[1] == 'py':
                 self.convert_to_python_plain_format()
 
-                self.py_2_md_and_nb()
+                return self.py_2_md_and_nb()
 
     # This method coverts the "if __name__=='__main'" contain python file to normal format which is executable in \
     # jupyter notebook.
@@ -298,9 +300,10 @@ class PythonFileConverter:
             json.dump(final, out_file, indent=4, ensure_ascii=False)
             print("Successfully converted to Jupyter_Notebook and saved at: {}".format(os.path.join(
                 os.path.dirname(__file__), pathlib.Path(self.filename.split('/')[-1].split('.')[0] + '.ipynb '))))
-            return outputs.extend([os.path.join(
-                os.path.dirname(__file__), pathlib.Path(self.filename.split('/')[-1].split('.')[0] + '.md ')), os.path.join(
-                os.path.dirname(__file__), pathlib.Path(self.filename.split('/')[-1].split('.')[0] + '.ipynb '))])
+            return [
+                os.path.join(os.path.dirname(__file__), pathlib.Path(self.filename.split('/')[-1].split('.')[0] + '.md ')),
+                os.path.join(os.path.dirname(__file__), pathlib.Path(self.filename.split('/')[-1].split('.')[0] + '.ipynb '))
+            ]
         else:
             # checking the source file is converted in "convert method" or not.
             if os.path.exists(os.path.dirname(__file__) + "/file_convertor_results" + \
@@ -391,35 +394,40 @@ class PythonFileConverter:
             md_file.close()
 
             print("Successfully converted to Markdown and saved at: {}".format(
-                os.path.join(
-                    os.path.dirname(__file__), pathlib.Path(self.filename.split('.')[0] + '.md '))))
+                os.path.join(os.path.dirname(__file__), pathlib.Path(self.filename.split('.')[0] + '.md '))))
             final["cells"] = cells
             final.update(MISC)
             json.dump(final, out_file, indent=4, ensure_ascii=False)
             print("Successfully converted to Jupyter_Notebook and saved at: {}".format(os.path.join(
                 os.path.dirname(__file__), pathlib.Path(self.filename.split('.')[0] + '.ipynb '))))
-            return outputs.extend([os.path.join(
-                os.path.dirname(__file__), pathlib.Path(self.filename.split('.')[0] + '.md ')),
-                os.path.join(
-                    os.path.dirname(__file__), pathlib.Path(self.filename.split('.')[0] + '.ipynb '))])
+            return [
+                os.path.join(os.path.dirname(__file__), pathlib.Path(self.filename.split('.')[0] + '.md ')),
+                os.path.join(os.path.dirname(__file__), pathlib.Path(self.filename.split('.')[0] + '.ipynb '))
+            ]
 
 
 # function for collecting config input and run according to it, before executing the script.
 def main():
     argv = sys.argv
     if ".toml" not in argv[-1]:
-        raise Exception("only toml files are accepted")
+        raise TypeError("only toml files are accepted")
     if "--config=" not in "".join(argv[1:]) or ".toml" not in "".join(argv[1:]):
-        raise Exception("configuration file '.toml' is expected")
+        raise ValueError("configuration file '.toml' is expected")
     file_name = "".join(argv[1:]).replace("--config=", "")
     with open(file_name, "r") as file:
         data = toml.load(file)
 
-    for key in data:
-        for file_config in data[key]:
-            PythonFileConverter(**file_config)
+    if "ExampleFile" not in data:
+        raise KeyError("Given toml-config contains no key 'ExampleFile'")
+    outputs = []
+    file_configs = data["ExampleFile"]
+
+    for file_config in file_configs:
+        converter = PythonFileConverter(**file_config)
+        outputs.extend(converter.run())
     print("\n\n Files paths of all converted files: \n", outputs)
 
 
 if __name__ == "__main__":
+    sys.argv = ["", "--config=config/test.toml"]
     main()
