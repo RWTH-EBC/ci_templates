@@ -5,30 +5,72 @@ import os
 import toml
 import sys
 import uuid
+import logging
+
+logger = logging.getLogger(__name__)
 
 
 class PythonFileConverter:
 
+    _code = {
+        "cell_type": "code",
+        "execution_count": None,
+        "metadata": {},
+        "outputs": [],
+        "source": []
+    }
+
+    _markdown = {
+        "cell_type": "markdown",
+        "metadata": {},
+        "source": []
+    }
+    _misc = {
+        "metadata": {
+            "kernelspec": {
+                "display_name": "Python 3",
+                "language": "python",
+                "name": "python3"
+            },
+            "language_info": {
+                "codemirror_mode": {
+                    "name": "ipython",
+                    "version": 3
+                },
+                "file_extension": ".py",
+                "mimetype": "text/x-python",
+                "name": "python",
+                "nbconvert_exporter": "python",
+                "pygments_lexer": "ipython3",
+                "version": "3.6.4"
+            }
+        },
+        "nbformat": 4,
+        "nbformat_minor": 2
+    }
+
     def __init__(self,
                  filename: str,
-                 md_path: str = None,
-                 ipynb_path: str = None,
                  func_name: str = None,
                  docstrings: bool = False,
+                 md_path: str = None,
+                 ipynb_path: str = None,
                  ):
         """
         Arguments of the PythonFileConvertor class:
         :param str filename:
              source file with ".py" extension, which will be convert to Markdown and Jupyter notebook.
-        :param str md_path:
-             Path where the Markdown result shall be stored.
-         :param str ipynb_path:
-             Path where the Jupyter notebook result shall be stored.
         :param str func_name:
              function name in source file which is to be removed and keep the content of the function as it is.
              function name method is converted to plain format.
         :param bool docstrings: optional
              if True, doc_strings of the func_name method will be removed and vice-verse.
+        :param str md_path:
+             Path where the Markdown result shall be stored.
+             If None, Path of the filename will be used.
+        :param str ipynb_path:
+             Path where the Jupyter notebook result shall be stored.
+             If None, Path of the filename will be used.
         """
         check_ist = ['.py']
         self.filename = pathlib.Path(filename).absolute()
@@ -136,13 +178,6 @@ class PythonFileConverter:
         # jupyter notebook each cell data
         cells = []
 
-        # opening json templates for the jupyter notebook format.
-        with open(os.path.dirname(__file__) + "/templates/code.json", encoding="utf-8") as code_file:
-            CODE = json.load(code_file)
-        with open(os.path.dirname(__file__) + "/templates/markdown.json", encoding="utf-8") as markdown_file:
-            MARKDOWN = json.load(markdown_file)
-        with open(os.path.dirname(__file__) + "/templates/metadata.json", encoding="utf-8") as metadata_file:
-            MISC = json.load(metadata_file)
         with open(self.filename, 'r') as f:
             source_list = []
             for lines in f:
@@ -163,8 +198,8 @@ class PythonFileConverter:
                     text_return_index.append(text_line)
                 if len(text) > 0:
                     md_file.write("".join(text))
-                    MARKDOWN['source'] = "".join(text)
-                    cells.append(dict(MARKDOWN))
+                    self._markdown['source'] = "".join(text)
+                    cells.append(dict(self._markdown))
                     text.clear()
             elif line == '\n' or len(line) == 0:
                 pass
@@ -179,19 +214,19 @@ class PythonFileConverter:
                         code.append(source_list[code_line])
                 if len(code) > 0:
                     script = "".join(code)
-                    CODE['source'] = script
-                    cells.append(dict(CODE))
+                    self._code['source'] = script
+                    cells.append(dict(self._code))
                     md_file.write(''.join("```" + "python" + "\n" + script + "```" + "\n"))
-                    code.clear()
+                    self._code.clear()
 
         md_file.close()
 
-        print("Successfully converted to Markdown and saved at: {}".format(str(self.filename_ipynb)))
+        logger.info("Successfully converted to Markdown and saved at: {}".format(str(self.filename_ipynb)))
         final["cells"] = cells
-        final.update(MISC)
+        final.update(self._misc)
         json.dump(final, out_file, indent=4, ensure_ascii=False)
         out_file.close()
-        print("Successfully converted to Jupyter_Notebook and saved at: {}".format(str(self.filename_ipynb)))
+        logger.info("Successfully converted to Jupyter_Notebook and saved at: {}".format(str(self.filename_ipynb)))
         if self._delete_later:
             os.remove(self.filename)
         return [self.filename_md, self.filename_ipynb]
@@ -199,6 +234,7 @@ class PythonFileConverter:
 
 # function for collecting config input and run according to it, before executing the script.
 def main():
+    logging.basicConfig(level=logging.INFO)
     argv = sys.argv
     if ".toml" not in argv[-1]:
         raise TypeError("only toml files are accepted")
@@ -216,7 +252,9 @@ def main():
     for file_config in file_configs:
         converter = PythonFileConverter(**file_config)
         outputs.extend(converter.run())
-    print("\n\n Files paths of all converted files: \n", outputs)
+    for file in outputs:
+        os.system(f"git add {file}")
+        logger.info(f"Added file {file} to git.")
 
 
 if __name__ == "__main__":
