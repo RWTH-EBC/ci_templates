@@ -8,3 +8,5 @@ docstrings = true
 filename = "examples/teaser_example.py"
 func_name = "example_generate_archetype"
 docstrings = true
+md_path = "examples/docs"
+ipynb_path = "examples/jupyter_notebooks"
