@@ -198,13 +198,13 @@ class PythonFileConverter:
                     text_return_index.append(text_line)
                 if len(text) > 0:
                     md_file.write("".join(text))
-                    self._markdown['source'] = "".join(text)
-                    cells.append(dict(self._markdown))
+                    md_dict = self._markdown.copy()
+                    md_dict['source'] = "".join(text)
+                    cells.append(md_dict)
                     text.clear()
-            elif line == '\n' or len(line) == 0:
+            elif line.strip() == '\n' or len(line.strip()) == 0:
                 pass
             else:
-
                 if index > code_return_index[-1]:
                     for code_line in range(index, len(source_list)):
 
@@ -214,10 +214,11 @@ class PythonFileConverter:
                         code.append(source_list[code_line])
                 if len(code) > 0:
                     script = "".join(code)
-                    self._code['source'] = script
-                    cells.append(dict(self._code))
+                    _code = self._code.copy()
+                    _code['source'] = script
+                    cells.append(_code)
                     md_file.write(''.join("```" + "python" + "\n" + script + "```" + "\n"))
-                    self._code.clear()
+                    code.clear()
 
         md_file.close()
 
@@ -258,5 +259,4 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.argv = ["", "--config=config/test.toml"]
     main()
