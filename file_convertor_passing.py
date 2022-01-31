@@ -214,7 +214,7 @@ class PythonFileConverter:
                         code.append(source_list[code_line])
                 if len(code) > 0:
                     script = "".join(code)
-                     script = script.strip("\n") + "\n"
+                    script = script.strip("\n") + "\n"
                     _code = self._code.copy()
                     _code['source'] = script
                     cells.append(_code)
