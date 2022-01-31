@@ -145,20 +145,29 @@ class PythonFileConverter:
         rest = part_to_convert[part_to_convert.find("):") + 2:]
 
         # If docstrings argument is True, it removes the docstrings of the given function.
-        if '"""' in rest and self.docstrings:
+        if '"""' in rest:
             rest_lines = rest.split('"""')
-            rest_lines[1] = rest_lines[1].replace(rest_lines[1], "\n")
+            if len(rest_lines) > 3:
+                raise ValueError("Given example file contains more than one function docstring."
+                                 "Can only handle one.")
+            docstring_lines = rest_lines[1].split("\n")
+            doc_code = ""
+            for doc_line in docstring_lines:
+                if doc_line.startswith("    "):
+                    doc_line = doc_line[4:]
+                doc_code += doc_line + "\n"
+            content_out += '"""\n%s\n"""\n' % doc_code.strip("\n")
             rest_lines = rest_lines[2].split('\n')
 
-        else:
-            rest_lines = rest.split('\n')
-
         for line in arguments:
+            if "=" not in line:
+                line = line + ' = "TODO: Add a valid input according to the docstring above"'
             content_out += line + "\n"
         for line in rest_lines:
             # checking for return statement
             if "return" in line[4:]:
-                content_out += line[4:].replace("return ", "") + '\n'
+                # Skip return, makes no sense in jupyter notebook and md
+                pass
             else:
                 content_out += line[4:] + '\n'
 
@@ -238,6 +247,7 @@ class PythonFileConverter:
 def main():
     logging.basicConfig(level=logging.INFO)
     argv = sys.argv
+    argv = ["", "--config=examples/converter.toml"]
     if ".toml" not in argv[-1]:
         raise TypeError("only toml files are accepted")
     if "--config=" not in "".join(argv[1:]) or ".toml" not in "".join(argv[1:]):
