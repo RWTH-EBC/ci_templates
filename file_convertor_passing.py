@@ -156,8 +156,11 @@ class PythonFileConverter:
                 if doc_line.startswith("    "):
                     doc_line = doc_line[4:]
                 doc_code += doc_line + "\n"
+            content_out += "# Please define the missing TODOs in the section below according to the docstrings.\n"
             content_out += '"""\n%s\n"""\n' % doc_code.strip("\n")
             rest_lines = rest_lines[2].split('\n')
+        else:
+            rest_lines = rest.split("\n")
 
         for line in arguments:
             if "=" not in line:
