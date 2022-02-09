@@ -50,7 +50,3 @@ ipynb_path = "examples/jupyter_notebooks"
 ```cmd
 (python_envinorment)c:\<path>\python file_convertor_passing.py --config = <toml_file_path>
 ```
-
-## Results:
-Converted result files are stored in the **file_convertor_results** directory which will be created automatically after the execution of the above command.
-- Result directory is created in the same directory where the **file_convertor_passing.py** file is present.
