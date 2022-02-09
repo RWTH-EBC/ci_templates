@@ -27,7 +27,7 @@ This is the toml file which contains input attributes to the class PythonFileCon
 There are three input attributes:
 - **filename =** The source file name or file path which has to be converted.
 - **func_name =(optional)** The function name in the source file which has to be converted as plain. By default it is None. This option should be considered only if the python code contains, `if __name__ == "__main__":` like statement.
-- **docstrings =(optional)** This option should be considered if the above option is considered. By default it is True. if True, doc_strings of the func_name method will be removed and vice-verse.
+- **docstrings =(optional)** This option should be considered if the above option is considered. By default it is True. If True, doc_strings of the func_name method will printed as well to show the user which arguments to specify.
 - **md_path =(optional)**: Path where the Markdown result shall be stored. If None, Path of the filename will be used.
 - **ipynb_path =(optional)**: Path where the Jupyter notebook result shall be stored. If None, Path of the filename will be used.
 
