@@ -59,12 +59,13 @@ class PythonFileConverter:
         """
         Arguments of the PythonFileConvertor class:
         :param str filename:
-             source file with ".py" extension, which will be convert to Markdown and Jupyter notebook.
+             Source file with ".py" extension, which will be convert to Markdown and Jupyter notebook.
         :param str func_name:
-             function name in source file which is to be removed and keep the content of the function as it is.
-             function name method is converted to plain format.
+             Function name in source file which is to be removed and keep the content of the function as it is.
+             Function name method is converted to plain format.
         :param bool docstrings: optional
-             if True, doc_strings of the func_name method will be removed and vice-verse.
+             If True, doc_strings of the func_name method will printed 
+             as well to show the user which arguments to specify.
         :param str md_path:
              Path where the Markdown result shall be stored.
              If None, Path of the filename will be used.
