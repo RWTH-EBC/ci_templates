@@ -204,14 +204,16 @@ class PythonFileConverter:
 
             if line.startswith("#") and index > text_return_index[-1]:
                 for text_line in range(index, len(source_list)):
-                    if source_list[text_line].startswith("#"):
+                    if source_list[text_line].startswith("# "):
+                        text.append(source_list[text_line].replace("# ", "", 1))
+                    elif source_list[text_line].startswith("#"):
                         text.append(source_list[text_line].replace("#", "", 1))
 
                     if not source_list[text_line].startswith("#"):
                         break
                     text_return_index.append(text_line)
                 if len(text) > 0:
-                    md_file.write("".join(text))
+                    md_file.write("\n" + "".join(text))
                     md_dict = self._markdown.copy()
                     md_dict['source'] = "".join(text)
                     cells.append(md_dict)
@@ -232,7 +234,7 @@ class PythonFileConverter:
                     _code = self._code.copy()
                     _code['source'] = script
                     cells.append(_code)
-                    md_file.write(''.join("```" + "python" + "\n" + script + "```" + "\n"))
+                    md_file.write("\n" + ''.join("```" + "python" + "\n" + script + "```" + "\n"))
                     code.clear()
 
         md_file.close()
