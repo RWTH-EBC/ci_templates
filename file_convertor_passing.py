@@ -145,20 +145,20 @@ class PythonFileConverter:
         rest = part_to_convert[part_to_convert.find("):") + 2:]
 
         # If docstrings argument is True, it removes the docstrings of the given function.
-        if '"""' in rest and self.docstrings:
+        docstring_in_func_name = '"""' not in rest.split("\n")[1]
+        if not docstring_in_func_name and self.docstrings:
+            raise ValueError(f"Docstring is not in first line after `{func_name}`")
+        if docstring_in_func_name:
             rest_lines = rest.split('"""')
-            if len(rest_lines) < 3:
-                raise ValueError("Given example file contains an incomplete docstring.")
-            if '"""' not in rest.split("\n")[1]:
-                raise ValueError(f"Docstring is not in first line after `{func_name}`")
-            docstring_lines = rest_lines[1].split("\n")
-            doc_code = ""
-            for doc_line in docstring_lines:
-                if doc_line.startswith("    "):
-                    doc_line = doc_line[4:]
-                doc_code += doc_line + "\n"
-            content_out += "# Please define the missing TODOs in the section below according to the docstrings.\n"
-            content_out += '"""\n%s\n"""\n' % doc_code.strip("\n")
+            if self.docstrings:
+                docstring_lines = rest_lines[1].split("\n")
+                doc_code = ""
+                for doc_line in docstring_lines:
+                    if doc_line.startswith("    "):
+                        doc_line = doc_line[4:]
+                    doc_code += doc_line + "\n"
+                content_out += "# Please define the missing TODOs in the section below according to the docstrings.\n"
+                content_out += '"""\n%s\n"""\n' % doc_code.strip("\n")
             rest_lines = '"""'.join(rest_lines[2:]).split('\n')  # In case multiple dosctrings are in the script
         else:
             rest_lines = rest.split("\n")
