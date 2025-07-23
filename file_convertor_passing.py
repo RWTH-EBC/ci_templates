@@ -145,7 +145,7 @@ class PythonFileConverter:
         rest = part_to_convert[part_to_convert.find("):") + 2:]
 
         # If docstrings argument is True, it removes the docstrings of the given function.
-        docstring_in_func_name = '"""' not in rest.split("\n")[1]
+        docstring_in_func_name = '"""' in rest.split("\n")[1]
         if not docstring_in_func_name and self.docstrings:
             raise ValueError(f"Docstring is not in first line after `{func_name}`")
         if docstring_in_func_name:
