@@ -169,7 +169,7 @@ class PythonFileConverter:
                 content_out += line + "\n"
         for line in rest_lines:
             # checking for return statement
-            if "return" in line[4:]:
+            if line.lstrip().startswith("return "):
                 # Skip return, makes no sense in jupyter notebook and md
                 pass
             else:
