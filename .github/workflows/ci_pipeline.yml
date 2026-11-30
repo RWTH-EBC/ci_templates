@@ -92,7 +92,7 @@ on:
         type: boolean
         default: false
       DYMOLA_IMAGE:
-        description: Dymola image incl. tag for USE_DYMOLA (default - vars.DYMOLA_IMAGE_MINICONDA, then the GitLab image)
+        description: Dymola image incl. tag for USE_DYMOLA (default - vars.DYMOLA_IMAGE_MINICONDA, then ghcr.io/rwth-ebc/dymola-docker)
         required: false
         type: string
         default: ""
@@ -171,7 +171,7 @@ on:
       GH_TOKEN:
         required: false
       DYMOLA_REGISTRY_TOKEN:
-        description: Token for the registry of the Dymola image (user - vars.DYMOLA_REGISTRY_USER), required for USE_DYMOLA
+        description: Token for the registry of the Dymola image (user - vars.DYMOLA_REGISTRY_USER), only for images outside ghcr.io
         required: false
       GITLAB_TOKEN:
         required: false

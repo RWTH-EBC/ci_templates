@@ -127,30 +127,35 @@ jobs:
 | `GH_TOKEN`       | false    | GitHub personal access token (required for releases and pages)  |
 | `GITLAB_TOKEN`   | false    | GitLab access token (required for example conversion)           |
 | `PYPI_PASSWORD`  | false    | PyPI password or API token (required for PyPI releases)         |
-| `DYMOLA_REGISTRY_TOKEN` | false | Token for the registry of the Dymola image (required for `USE_DYMOLA`) |
+| `DYMOLA_REGISTRY_TOKEN` | false | Token for the registry of the Dymola image, only for images outside `ghcr.io` |
 
 ### Dymola tests (`USE_DYMOLA`)
 
 Tests and coverage tests then run on the self-hosted `dymola` runner (RWTH network, Dymola license server)
-in the Dymola image. The image is pulled with:
+in the Dymola image `ghcr.io/rwth-ebc/dymola-docker:Dymola2024xRefresh1-miniconda`
+(private package, built in [RWTH-EBC/dymola-docker](https://github.com/RWTH-EBC/dymola-docker)).
 
-- organization or repository variable `DYMOLA_REGISTRY_USER` (registry user, e.g. a GitLab deploy token name)
-- secret `DYMOLA_REGISTRY_TOKEN`, which the calling workflow must pass on:
+The image is pulled with the `GITHUB_TOKEN` of the calling repository, no secret is needed:
+
+1. Package `dymola-docker` → *Package settings* → *Manage Actions access*: add the calling
+   repository with the role *Read*.
+2. The workflow token of the calling repository needs `packages: read` (included in the default
+   permissions; add it if the calling workflow sets `permissions`).
 
 ```yaml
 jobs:
   ci:
     uses: RWTH-EBC/ci_templates/.github/workflows/ci_pipeline.yml@main
-    secrets:
-      DYMOLA_REGISTRY_TOKEN: ${{ secrets.DYMOLA_REGISTRY_TOKEN }}   # or: secrets: inherit
     with:
       USE_DYMOLA: true
       EXECUTE_TESTS: true
       DYMOLA_PYTHON_TEST_MATRIX: '["3.11"]'
 ```
 
-GitHub does not accept empty registry credentials, so both settings must be available to the repository.
-The image can be changed centrally with the variable `DYMOLA_IMAGE_MINICONDA` or per repository with the input `DYMOLA_IMAGE`.
+The image can be changed centrally with the variable `DYMOLA_IMAGE_MINICONDA` or per repository with the
+input `DYMOLA_IMAGE`. For an image outside `ghcr.io` (e.g. `registry.git.nrw`), set the variable
+`DYMOLA_REGISTRY_USER` and pass the secret `DYMOLA_REGISTRY_TOKEN`
+(`secrets: DYMOLA_REGISTRY_TOKEN: ${{ secrets.DYMOLA_REGISTRY_TOKEN }}` or `secrets: inherit`).
 
 
 
