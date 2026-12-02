@@ -32,10 +32,6 @@ This is a minimal example that does not include any functionality.
 - Optional: `requirements.txt` and/or `docs/requirements.txt`
 - This workflow assumes conventional project layouts (e.g., code inside a folder named after the repo or explicitly
   passed)
-- If you want to use the convert_examples workflow, you need a GitLab access token and must add it as a repository
-  secret
-    - For information on how to create a repository secret,
-      read [this guide](https://docs.github.com/en/actions/how-tos/writing-workflows/choosing-what-your-workflow-does/using-secrets-in-github-actions)
 - If you want to use a workflow that pushes code (e.g., github_pages, semantic_release, or convert_examples), you need a
   GitHub access token as a repository secret
     - For information on how to create a GitHub access token,
@@ -58,7 +54,6 @@ jobs:
     uses: RWTH-EBC/ci_templates/.github/workflows/ci_pipeline.yml@main
     secrets:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      GITLAB_TOKEN: ${{ secrets.GITLAB_TOKEN }}
       PYPI_PASSWORD: ${{ secrets.PYPI_TOKEN }}
     with:
       PYTHON_VERSION: "3.13"
@@ -111,7 +106,7 @@ jobs:
 | `GIT_REPO`                 | string  | `""`                                                                                            | Git repo to push converted files to (defaults to current repo if empty)                         |
 | `EXAMPLE_CONVERTER_CONFIG` | string  | `"examples/converter.toml"`                                                                     | Config file for example converter                                                               |
 | `COMMIT_MSG`               | string  | `"chore(examples): Automatic commit of example files in Markdown and Jupyter Notebook format."` | Commit message for example converter                                                            |
-| `EXAMPLE_FILE_FOLDER`      | string  | `"converter"`                                                                                   | Folder where the converter repo will be cloned                                                  |
+| `EXAMPLE_FILE_FOLDER`      | string  | `"converter"`                                                                                   | Not used anymore (the converter is part of this repository)                                     |
 | `PYPI_RELEASE`             | boolean | `false`                                                                                         | Enable PyPI release (only triggered on main branch with "PYPI-RELEASE" in commit message)      |
 | `PYTHON_VERSION_NAME`      | string  | `"__version__"`                                                                                 | Name of the version attribute in your Python package                                            |
 | `FIWARE_DIRECTORY`         | string  | `""`                                                                                            | Directory containing `docker-compose.yml` for FIWARE setup                                      |
@@ -123,7 +118,7 @@ jobs:
 | Name             | Required | Description                                                      |
 |------------------|----------|------------------------------------------------------------------|
 | `GH_TOKEN`       | false    | GitHub personal access token (required for releases and pages)  |
-| `GITLAB_TOKEN`   | false    | GitLab access token (required for example conversion)           |
+| `GITLAB_TOKEN`   | false    | Not used anymore (the example converter is part of this repository) |
 | `PYPI_PASSWORD`  | false    | PyPI password or API token (required for PyPI releases)         |
 
 
@@ -182,7 +177,8 @@ This CI workflow can trigger the following individual workflows:
 
 ### `examples_converter.yml`
 
-- Clones a template repo and converts `.md` and `.ipynb` example files.
+- Converts python example files into Markdown and Jupyter notebooks with the converter in
+  [`utils/example_converter`](utils/example_converter) (configured by `EXAMPLE_CONVERTER_CONFIG`, see its README).
 - Commits and pushes the converted files to the current repo or a custom repo.
 
 ### `release.yml`
