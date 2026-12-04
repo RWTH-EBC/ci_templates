@@ -6,7 +6,7 @@ on:
       PYTHON_TEST_MATRIX:
         required: false
         type: string
-        default: '["3.8", "3.9", "3.10", "3.11", "3.12", "3.13"]'
+        default: '["3.10", "3.11", "3.12", "3.13"]'
       TEST_PATH:
         required: false
         type: string
@@ -58,7 +58,8 @@ on:
 jobs:
   test:
     if: ${{ !inputs.USE_DYMOLA }}
-    runs-on: ubuntu-latest
+    # Python 3.8 and 3.9 are no longer available on ubuntu-latest (Ubuntu 26.04): ubuntu-24.04
+    runs-on: ${{ (startsWith(format('{0}.', matrix.python-version), '3.8.') || startsWith(format('{0}.', matrix.python-version), '3.9.')) && 'ubuntu-24.04' || 'ubuntu-latest' }}
     strategy:
       fail-fast: ${{ inputs.FAIL-FAST }}
       matrix:
