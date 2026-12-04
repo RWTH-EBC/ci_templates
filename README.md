@@ -94,6 +94,8 @@ jobs:
 | `FIWARE_COVERAGE`          | boolean | `false`                                                                                         | Enable FIWARE coverage tests (requires `FIWARE_DIRECTORY`)                                      |
 | `COVERAGE_TYPE`            | string  | `"default"`                                                                                     | Coverage mode: `default` or `Dymola`                                                            |
 | `USE_DYMOLA`               | boolean | `false`                                                                                         | Use Dymola for tests and coverage tests (requires `dymola` runner)                              |
+| `DYMOLA_IMAGE`             | string  | `""`                                                                                            | Dymola image for `USE_DYMOLA` (empty: variable `DYMOLA_IMAGE_MINICONDA`, then the default image) |
+| `DYMOLA_PYTHON_TEST_MATRIX`| string  | `""`                                                                                            | Python versions for the Dymola tests, e.g. `'["3.11"]'` (empty: `PYTHON_TEST_MATRIX`)           |
 | `PYTHON_TEST_MATRIX`       | string  | `'["3.8", "3.9", "3.10", "3.11", "3.12", "3.13"]'`                                              | List of Python versions to run tests against as a matrix (e.g. `["3.10", "3.11"]`)              |
 | `TEST_ENGINE`              | string  | `"PYTEST"`                                                                                      | Test runner engine (`PYTEST`, `unittest`, ...)                                                  |
 | `TEST_PATH`                | string  | `"tests"`                                                                                       | Path to test folder                                                                             |
@@ -125,6 +127,35 @@ jobs:
 | `GH_TOKEN`       | false    | GitHub personal access token (required for releases and pages)  |
 | `GITLAB_TOKEN`   | false    | GitLab access token (required for example conversion)           |
 | `PYPI_PASSWORD`  | false    | PyPI password or API token (required for PyPI releases)         |
+| `DYMOLA_REGISTRY_TOKEN` | false | Token for the registry of the Dymola image, only for images outside `ghcr.io` |
+
+### Dymola tests (`USE_DYMOLA`)
+
+Tests and coverage tests then run on the self-hosted `dymola` runner (RWTH network, Dymola license server)
+in the Dymola image `ghcr.io/rwth-ebc/dymola-docker:Dymola2024xRefresh1-miniconda`
+(private package, built in [RWTH-EBC/dymola-docker](https://github.com/RWTH-EBC/dymola-docker)).
+
+The image is pulled with the `GITHUB_TOKEN` of the calling repository, no secret is needed:
+
+1. Package `dymola-docker` → *Package settings* → *Manage Actions access*: add the calling
+   repository with the role *Read*.
+2. The workflow token of the calling repository needs `packages: read` (included in the default
+   permissions; add it if the calling workflow sets `permissions`).
+
+```yaml
+jobs:
+  ci:
+    uses: RWTH-EBC/ci_templates/.github/workflows/ci_pipeline.yml@main
+    with:
+      USE_DYMOLA: true
+      EXECUTE_TESTS: true
+      DYMOLA_PYTHON_TEST_MATRIX: '["3.11"]'
+```
+
+The image can be changed centrally with the variable `DYMOLA_IMAGE_MINICONDA` or per repository with the
+input `DYMOLA_IMAGE`. For an image outside `ghcr.io` (e.g. `registry.git.nrw`), set the variable
+`DYMOLA_REGISTRY_USER` and pass the secret `DYMOLA_REGISTRY_TOKEN`
+(`secrets: DYMOLA_REGISTRY_TOKEN: ${{ secrets.DYMOLA_REGISTRY_TOKEN }}` or `secrets: inherit`).
 
 
 
