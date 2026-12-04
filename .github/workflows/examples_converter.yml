@@ -24,13 +24,15 @@ on:
         type: string
         default: "chore(examples): Automatic commit of example files in Markdown and Jupyter Notebook format."
       EXAMPLE_FILE_FOLDER:
+        # Not used anymore: the converter is part of ci_templates (utils/example_converter)
         required: false
         type: string
         default: "converter"
 
     secrets:
       GITLAB_TOKEN:
-        required: true
+        # Not used anymore. Kept so that callers passing it do not fail.
+        required: false
 
 jobs:
   convert-examples:
@@ -58,18 +60,26 @@ jobs:
         run: |
           pip install toml
 
-      - name: Clone Example File Converter
-        run: |
-          mkdir -p ../${{ inputs.EXAMPLE_FILE_FOLDER }}
-          git clone https://oauth2:${GITLAB_TOKEN}@git.rwth-aachen.de/EBC/EBC_all/gitlab_ci/example-file-converter ../${{ inputs.EXAMPLE_FILE_FOLDER }}
-        env:
-          GITLAB_TOKEN: ${{ secrets.GITLAB_TOKEN }}
+      # The converter is part of ci_templates (utils/example_converter, moved from
+      # git.rwth-aachen.de). Check it out at the commit of this workflow, so that the
+      # workflow and the converter always fit together.
+      - name: Checkout Example File Converter
+        uses: actions/checkout@v7
+        with:
+          # job.workflow_*: the reusable workflow itself, not the calling repository
+          repository: ${{ job.workflow_repository || 'RWTH-EBC/ci_templates' }}
+          ref: ${{ job.workflow_sha }}
+          path: .ci_templates
+          sparse-checkout: utils/example_converter
+          persist-credentials: false
 
       - name: Run Converter
+        env:
+          EXAMPLE_CONVERTER_CONFIG: ${{ inputs.EXAMPLE_CONVERTER_CONFIG }}
         run: |
-          PATH_TO_EXAMPLE_FOLDER="${{ inputs.EXAMPLE_CONVERTER_CONFIG }}"
-          PATH_TO_CONVERTER="../${{ inputs.EXAMPLE_FILE_FOLDER }}/file_convertor_passing.py"
-          python $PATH_TO_CONVERTER --config=$PATH_TO_EXAMPLE_FOLDER
+          # Never commit the checkout of ci_templates
+          echo ".ci_templates/" >> .git/info/exclude
+          python .ci_templates/utils/example_converter/file_convertor_passing.py --config="$EXAMPLE_CONVERTER_CONFIG"
 
       - name: Commit and Push if Changes Detected
         env:

@@ -32,10 +32,6 @@ This is a minimal example that does not include any functionality.
 - Optional: `requirements.txt` and/or `docs/requirements.txt`
 - This workflow assumes conventional project layouts (e.g., code inside a folder named after the repo or explicitly
   passed)
-- If you want to use the convert_examples workflow, you need a GitLab access token and must add it as a repository
-  secret
-    - For information on how to create a repository secret,
-      read [this guide](https://docs.github.com/en/actions/how-tos/writing-workflows/choosing-what-your-workflow-does/using-secrets-in-github-actions)
 - If you want to use a workflow that pushes code (e.g., github_pages, semantic_release, or convert_examples), you need a
   GitHub access token as a repository secret
     - For information on how to create a GitHub access token,
@@ -58,7 +54,6 @@ jobs:
     uses: RWTH-EBC/ci_templates/.github/workflows/ci_pipeline.yml@main
     secrets:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      GITLAB_TOKEN: ${{ secrets.GITLAB_TOKEN }}
       PYPI_PASSWORD: ${{ secrets.PYPI_TOKEN }}
     with:
       PYTHON_VERSION: "3.13"
@@ -94,6 +89,8 @@ jobs:
 | `FIWARE_COVERAGE`          | boolean | `false`                                                                                         | Enable FIWARE coverage tests (requires `FIWARE_DIRECTORY`)                                      |
 | `COVERAGE_TYPE`            | string  | `"default"`                                                                                     | Coverage mode: `default` or `Dymola`                                                            |
 | `USE_DYMOLA`               | boolean | `false`                                                                                         | Use Dymola for tests and coverage tests (requires `dymola` runner)                              |
+| `DYMOLA_IMAGE`             | string  | `""`                                                                                            | Dymola image for `USE_DYMOLA` (empty: variable `DYMOLA_IMAGE_MINICONDA`, then the default image) |
+| `DYMOLA_PYTHON_TEST_MATRIX`| string  | `""`                                                                                            | Python versions for the Dymola tests, e.g. `'["3.11"]'` (empty: `PYTHON_TEST_MATRIX`)           |
 | `PYTHON_TEST_MATRIX`       | string  | `'["3.10", "3.11", "3.12", "3.13"]'`                                                            | List of Python versions to run tests against as a matrix (e.g. `["3.10", "3.11"]`). Jobs with Python 3.8 or 3.9 run on `ubuntu-24.04`, all others on `ubuntu-latest` (Ubuntu 26.04, Python 3.10 and newer only). 3.8 and 3.9 get no security updates anymore |
 | `TEST_ENGINE`              | string  | `"PYTEST"`                                                                                      | Test runner engine (`PYTEST`, `unittest`, ...)                                                  |
 | `TEST_PATH`                | string  | `"tests"`                                                                                       | Path to test folder                                                                             |
@@ -111,7 +108,7 @@ jobs:
 | `GIT_REPO`                 | string  | `""`                                                                                            | Git repo to push converted files to (defaults to current repo if empty)                         |
 | `EXAMPLE_CONVERTER_CONFIG` | string  | `"examples/converter.toml"`                                                                     | Config file for example converter                                                               |
 | `COMMIT_MSG`               | string  | `"chore(examples): Automatic commit of example files in Markdown and Jupyter Notebook format."` | Commit message for example converter                                                            |
-| `EXAMPLE_FILE_FOLDER`      | string  | `"converter"`                                                                                   | Folder where the converter repo will be cloned                                                  |
+| `EXAMPLE_FILE_FOLDER`      | string  | `"converter"`                                                                                   | Not used anymore (the converter is part of this repository)                                     |
 | `PYPI_RELEASE`             | boolean | `false`                                                                                         | Enable PyPI release (only triggered on main branch with "PYPI-RELEASE" in commit message)      |
 | `PYTHON_VERSION_NAME`      | string  | `"__version__"`                                                                                 | Name of the version attribute in your Python package                                            |
 | `FIWARE_DIRECTORY`         | string  | `""`                                                                                            | Directory containing `docker-compose.yml` for FIWARE setup                                      |
@@ -123,8 +120,37 @@ jobs:
 | Name             | Required | Description                                                      |
 |------------------|----------|------------------------------------------------------------------|
 | `GH_TOKEN`       | false    | GitHub personal access token (required for releases and pages)  |
-| `GITLAB_TOKEN`   | false    | GitLab access token (required for example conversion)           |
+| `GITLAB_TOKEN`   | false    | Not used anymore (the example converter is part of this repository) |
 | `PYPI_PASSWORD`  | false    | PyPI password or API token (required for PyPI releases)         |
+| `DYMOLA_REGISTRY_TOKEN` | false | Token for the registry of the Dymola image, only for images outside `ghcr.io` |
+
+### Dymola tests (`USE_DYMOLA`)
+
+Tests and coverage tests then run on the self-hosted `dymola` runner (RWTH network, Dymola license server)
+in the Dymola image `ghcr.io/rwth-ebc/dymola-docker:Dymola2024xRefresh1-miniconda`
+(private package, built in [RWTH-EBC/dymola-docker](https://github.com/RWTH-EBC/dymola-docker)).
+
+The image is pulled with the `GITHUB_TOKEN` of the calling repository, no secret is needed:
+
+1. Package `dymola-docker` → *Package settings* → *Manage Actions access*: add the calling
+   repository with the role *Read*.
+2. The workflow token of the calling repository needs `packages: read` (included in the default
+   permissions; add it if the calling workflow sets `permissions`).
+
+```yaml
+jobs:
+  ci:
+    uses: RWTH-EBC/ci_templates/.github/workflows/ci_pipeline.yml@main
+    with:
+      USE_DYMOLA: true
+      EXECUTE_TESTS: true
+      DYMOLA_PYTHON_TEST_MATRIX: '["3.11"]'
+```
+
+The image can be changed centrally with the variable `DYMOLA_IMAGE_MINICONDA` or per repository with the
+input `DYMOLA_IMAGE`. For an image outside `ghcr.io` (e.g. `registry.git.nrw`), set the variable
+`DYMOLA_REGISTRY_USER` and pass the secret `DYMOLA_REGISTRY_TOKEN`
+(`secrets: DYMOLA_REGISTRY_TOKEN: ${{ secrets.DYMOLA_REGISTRY_TOKEN }}` or `secrets: inherit`).
 
 
 
@@ -182,7 +208,8 @@ This CI workflow can trigger the following individual workflows:
 
 ### `examples_converter.yml`
 
-- Clones a template repo and converts `.md` and `.ipynb` example files.
+- Converts python example files into Markdown and Jupyter notebooks with the converter in
+  [`utils/example_converter`](utils/example_converter) (configured by `EXAMPLE_CONVERTER_CONFIG`, see its README).
 - Commits and pushes the converted files to the current repo or a custom repo.
 
 ### `release.yml`
