@@ -26,7 +26,8 @@ on:
 jobs:
   semantic-release:
     if: ${{inputs.USE_SEMANTIC_RELEASE}}
-    runs-on: ubuntu-latest
+    # Python 3.8 and 3.9 are no longer available on ubuntu-latest (Ubuntu 26.04): ubuntu-24.04
+    runs-on: ${{ (startsWith(format('{0}.', inputs.PYTHON_VERSION), '3.8.') || startsWith(format('{0}.', inputs.PYTHON_VERSION), '3.9.')) && 'ubuntu-24.04' || 'ubuntu-latest' }}
 
     steps:
       - name: Set Git config
